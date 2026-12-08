@@ -1,0 +1,56 @@
+name: Concierge
+description: Call a Concierge tool or update a Concierge ticket from a workflow.
+author: Concierge
+branding:
+  icon: life-buoy
+  color: purple
+
+inputs:
+  guild-id:
+    description: Discord server (guild) ID.
+    required: true
+  tool:
+    description: Name of a Concierge tool to call (see TOOLS.md), e.g. reply_to_ticket. Needs mcp-key.
+    required: false
+  arguments:
+    description: JSON object of tool arguments.
+    required: false
+    default: '{}'
+  mcp-key:
+    description: Concierge MCP key (Dashboard -> panel -> MCP / AI agents). Required with `tool`.
+    required: false
+  ticket-id:
+    description: Ticket to update through the REST API. Needs api-key.
+    required: false
+  update:
+    description: JSON object of ticket fields to PATCH, e.g. {"status":"CLOSED","tags":["deployed"]}.
+    required: false
+    default: '{}'
+  api-key:
+    description: Concierge REST API key (conc_..., Dashboard -> Settings -> API Keys). Required with `ticket-id`.
+    required: false
+  base-url:
+    description: API base URL.
+    required: false
+    default: https://api.conciergetickets.net
+
+outputs:
+  result:
+    description: JSON result of the tool call or the updated ticket.
+    value: ${{ steps.run.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/index.mjs"
+      env:
+        INPUT_GUILD_ID: ${{ inputs.guild-id }}
+        INPUT_TOOL: ${{ inputs.tool }}
+        INPUT_ARGUMENTS: ${{ inputs.arguments }}
+        INPUT_MCP_KEY: ${{ inputs.mcp-key }}
+        INPUT_TICKET_ID: ${{ inputs.ticket-id }}
+        INPUT_UPDATE: ${{ inputs.update }}
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
